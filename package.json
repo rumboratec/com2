@@ -1,0 +1,19 @@
+{
+  "name": "intercom-webrtc",
+  "version": "1.0.0",
+  "description": "Sistema de intercom em WebRTC (mediasoup) com 2 salas ligadas a entradas de placa de audio",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "build": "node build.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "socket.io": "^4.7.5",
+    "mediasoup": "^3.14.10"
+  },
+  "devDependencies": {
+    "esbuild": "^0.21.5",
+    "mediasoup-client": "^3.7.7"
+  }
+}

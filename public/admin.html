@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intercom — Admin</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin:0; background:#12151c; color:#eee; font-family: system-ui, sans-serif; padding: 24px; }
+  h1 { font-size: 1.4rem; }
+  .rooms { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; }
+  @media (max-width: 700px) { .rooms { grid-template-columns: 1fr; } }
+  .room-card { background:#1c212c; border:1px solid #2a3040; border-radius: 14px; padding: 18px; }
+  .room-card h2 { margin-top:0; font-size: 1.1rem; display:flex; justify-content: space-between; }
+  .badge { background:#2b6f4f; padding: 2px 10px; border-radius: 999px; font-size: .8rem; }
+  ul { list-style: none; padding: 0; margin: 12px 0 0; }
+  li { display:flex; align-items:center; justify-content: space-between; padding: 10px 0; border-top:1px solid #262d3d; }
+  li .name { display:flex; align-items:center; gap: 8px; }
+  .dot { width:8px; height:8px; border-radius:50%; background:#555; }
+  .dot.speaking { background:#4caf50; }
+  .actions button {
+    border:none; border-radius: 8px; padding: 6px 10px; margin-left: 6px; cursor:pointer; font-size:.85rem;
+  }
+  .btn-mute { background:#3a4157; color:#eee; }
+  .btn-kick { background:#7a2b2b; color:#eee; }
+  .empty { color:#777; padding: 12px 0; }
+</style>
+</head>
+<body>
+  <h1>Intercom — Painel de Admin</h1>
+  <div class="rooms" id="rooms"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io('/admin');
+    const container = document.getElementById('rooms');
+
+    socket.on('rooms', (rooms) => {
+      container.innerHTML = '';
+      rooms.forEach((room) => {
+        const card = document.createElement('div');
+        card.className = 'room-card';
+
+        const list = room.participants.length
+          ? room.participants.map((p) => `
+              <li>
+                <span class="name"><span class="dot ${p.speaking ? 'speaking' : ''}"></span> ${p.name}</span>
+                <span class="actions">
+                  <button class="btn-mute" onclick="mute('${room.id}','${p.id}')">Mutar</button>
+                  <button class="btn-kick" onclick="kick('${room.id}','${p.id}')">Remover</button>
+                </span>
+              </li>`).join('')
+          : '<div class="empty">Ninguém conectado</div>';
+
+        card.innerHTML = `
+          <h2>${room.name} <span class="badge">${room.participants.length}</span></h2>
+          <ul>${list}</ul>
+        `;
+        container.appendChild(card);
+      });
+    });
+
+    function mute(roomId, participantId) {
+      socket.emit('mute', { roomId, participantId, muted: true });
+    }
+    function kick(roomId, participantId) {
+      socket.emit('kick', { roomId, participantId });
+    }
+  </script>
+</body>
+</html>
